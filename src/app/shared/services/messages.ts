@@ -1,6 +1,5 @@
-import { Injectable, inject } from '@angular/core';
-import { Database, ref, push, set, onValue } from '@angular/fire/database';
-import { Observable } from 'rxjs';
+import { Injectable, inject, signal, computed, effect,  } from '@angular/core';
+import { Database, ref, onValue, push, set } from '@angular/fire/database';
 
 export interface Message {
   id?: string;
@@ -10,32 +9,51 @@ export interface Message {
 
 @Injectable({ providedIn: 'root' })
 export class Messages {
+
   private db = inject(Database);
-  private baseRef = ref(this.db, 'messages');
+  private messagesRef = ref(this.db, 'messages');
 
-  list(): Observable<Message[]> {
-    return new Observable<Message[]>((subscriber) => {
-      const unsub = onValue(
-        this.baseRef,
-        (snap) => {
-          const val = snap.val() ?? {};
-          const arr: Message[] = Object.entries(val).map(([id, data]: any) => ({
-            id,
-            ...(data as Omit<Message, 'id'>),
-          }));
-          // opcionális: idő szerint
-          arr.sort((a, b) => a.createdAt - b.createdAt);
-          subscriber.next(arr);
-        },
-        (err) => subscriber.error(err)
-      );
+  // -------- STATE (signals) --------
+  private _messages = signal<Message[]>([]);
+  private _loading = signal(true);
+  private _error = signal<string | null>(null);
 
-      return () => unsub();
-    });
+  // -------- READONLY kifelé --------
+  messages = this._messages.asReadonly();
+  loading = this._loading.asReadonly();
+  error = this._error.asReadonly();
+
+  // -------- DERIVED STATE --------
+  count = computed(() => this._messages().length);
+
+  constructor() {
+    // 🔥 RTDB realtime sync
+    onValue(
+      this.messagesRef,
+      snapshot => {
+        const val = snapshot.val() ?? {};
+        const list: Message[] = Object.entries(val).map(
+          ([id, data]: any) => ({ id, ...data })
+        );
+
+        list.sort((a, b) => a.createdAt - b.createdAt);
+
+        this._messages.set(list);
+        this._loading.set(false);
+      },
+      err => {
+        this._error.set(err.message);
+        this._loading.set(false);
+      }
+    );
   }
 
-  async add(text: string): Promise<void> {
-    const newRef = push(this.baseRef);
-    await set(newRef, { text, createdAt: Date.now() } satisfies Omit<Message, 'id'>);
+  // -------- ACTIONS --------
+  async add(text: string) {
+    const newRef = push(this.messagesRef);
+    await set(newRef, {
+      text,
+      createdAt: Date.now(),
+    });
   }
 }

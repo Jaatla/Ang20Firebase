@@ -1,0 +1,14 @@
+<h2>Realtime üzenetek</h2>
+
+<div style="display:flex; gap:8px; margin-bottom:12px;">
+  <input [(ngModel)]="text" placeholder="Üzenet..." />
+  <button (click)="add()">Küldés</button>
+</div>
+
+<ul>
+  @for (m of (messages$ | async) ?? []; track m.id) {
+    <li>
+      {{ m.text }} <small>({{ m.createdAt | date:'short'  }})</small>
+    </li>
+  }
+</ul>

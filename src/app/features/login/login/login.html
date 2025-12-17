@@ -1,0 +1,66 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+
+        <h3 class="mb-3">
+          {{ mode === 'login' ? 'Belépés' : 'Regisztráció' }}
+        </h3>
+
+        @if (error()) {
+          <div class="alert alert-danger">
+            {{ error() }}
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" [(ngModel)]="email" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Jelszó</label>
+          <input class="form-control" type="password" [(ngModel)]="password" />
+        </div>
+
+        @if (mode === 'register') {
+          <div class="mb-3">
+            <label class="form-label">Jelszó újra</label>
+            <input class="form-control" type="password" [(ngModel)]="password2" />
+          </div>
+        }
+
+        <!-- Fő gomb + spinner -->
+        <button
+          class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center gap-2"
+          (click)="submit()"
+          [disabled]="busy()"
+        >
+          @if (busy()) {
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span>{{ mode === 'login' ? 'Belépés…' : 'Regisztráció…' }}</span>
+          } @else {
+            <span>{{ mode === 'login' ? 'Belépés' : 'Regisztráció' }}</span>
+          }
+        </button>
+
+        <!-- Google csak login módban (de lehet regnél is) -->
+        <button
+          class="btn btn-outline-dark w-100 mb-3"
+          (click)="loginGoogle()"
+          [disabled]="busy()"
+        >
+          Google belépés
+        </button>
+
+        <!-- Mód váltó -->
+        <button class="btn btn-link w-100" (click)="toggleMode()" [disabled]="busy()">
+          {{ mode === 'login'
+            ? 'Nincs fiókod? Regisztráció'
+            : 'Van már fiókod? Belépés' }}
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>

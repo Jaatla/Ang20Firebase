@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, computed, effect,  } from '@angular/core';
+import { Injectable, inject, signal, computed, effect, runInInjectionContext, EnvironmentInjector,  } from '@angular/core';
 import { Database, ref, onValue, push, set } from '@angular/fire/database';
 
 export interface Message {
@@ -9,6 +9,7 @@ export interface Message {
 
 @Injectable({ providedIn: 'root' })
 export class Messages {
+  private injector = inject(EnvironmentInjector);
 
   private db = inject(Database);
   private messagesRef = ref(this.db, 'messages');
@@ -49,11 +50,18 @@ export class Messages {
   }
 
   // -------- ACTIONS --------
+  // async add(text: string) {
+  //   const newRef = push(this.messagesRef);
+  //   await set(newRef, {
+  //     text,
+  //     createdAt: Date.now(),
+  //   });
+  // }
   async add(text: string) {
-    const newRef = push(this.messagesRef);
-    await set(newRef, {
-      text,
-      createdAt: Date.now(),
+    return runInInjectionContext(this.injector, async () => {
+      const newRef = push(this.messagesRef);
+      
+      await set(newRef, { text, createdAt: Date.now() });
     });
   }
 }

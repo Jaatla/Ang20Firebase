@@ -1,5 +1,5 @@
 <h2>Üzenetek ({{ count() }})</h2>
-
+{{messages()|json}}
 <input [(ngModel)]="text" placeholder="Üzenet..." />
 <button (click)="add()">Küldés</button>
 

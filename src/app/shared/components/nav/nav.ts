@@ -20,6 +20,8 @@ export class NavComponent {
   initializing = this.auth.initializing;
   busy = this.auth.busy;
 
+   isAdmin = this.auth.isAdmin;
+
   collapsed = true;
 
   constructor() {

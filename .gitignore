@@ -28,6 +28,7 @@ yarn-error.log
 !.vscode/extensions.json
 .history/*
 
+valami-b0760-firebase-adminsdk-fbsvc-5d68ea5e08.json
 # Miscellaneous
 /.angular/cache
 .sass-cache/

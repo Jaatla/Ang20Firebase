@@ -15,6 +15,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  getIdTokenResult,
   type User,
 } from 'firebase/auth';
 
@@ -34,19 +35,63 @@ export class AuthService {
 
   private _error = signal<string | null>(null);
 
+  // ✅ ÚJ: custom claims tárolása
+  private _claims = signal<Record<string, any>>({});
+
   // --- readonly kifelé ---
   user = this._user.asReadonly();
   initializing = this._initializing.asReadonly();
   busy = this._busy.asReadonly();
   error = this._error.asReadonly();
 
+  // ✅ ÚJ: claims kifelé
+  claims = this._claims.asReadonly();
+
   isLoggedIn = computed(() => this._user() !== null);
 
+   // ✅ ÚJ: szerepkörök
+  isAdmin = computed(() => {
+    const c = this._claims();
+    return c['admin'] === true || c['superadmin'] === true;
+  });
+
+
+  // constructor() {
+  //   onAuthStateChanged(this.auth, (u) => {
+  //     this._user.set(u);
+  //     this._initializing.set(false); // ✅ az első auth state után már “kész”
+  //   });
+  // }
+
   constructor() {
-    onAuthStateChanged(this.auth, (u) => {
+    onAuthStateChanged(this.auth, async (u) => {
       this._user.set(u);
-      this._initializing.set(false); // ✅ az első auth state után már “kész”
+
+      if (u) {
+        await this.refreshClaims();   // ✅ belépéskor/refreshkor claim-ek betöltése
+      } else {
+        this._claims.set({});         // ✅ kijelentkezéskor törlés
+      }
+
+      this._initializing.set(false);
     });
+  }
+
+    // ✅ ÚJ: tokenből claim-ek frissítése
+  async refreshClaims(forceRefreshToken = false): Promise<void> {
+    const u = this.auth.currentUser;
+    if (!u) {
+      this._claims.set({});
+      return;
+    }
+
+    // forceRefreshToken=true esetén új token kérése (claim változás után hasznos)
+    if (forceRefreshToken) {
+      await u.getIdToken(true);
+    }
+
+    const tokenResult = await getIdTokenResult(u);
+    this._claims.set(tokenResult.claims ?? {});
   }
 
   // --- EMAIL + PASSWORD LOGIN ---

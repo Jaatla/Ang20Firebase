@@ -1,0 +1,46 @@
+ <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+      <button (click)="reload()">Users betöltése</button>
+      @if (svc.loading()) { <span>Loading...</span> }
+      @if (svc.error()) { <span style="color:red">{{ svc.error() }}</span> }
+    </div>
+
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse; width:100%;">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>UID</th>
+          <th>Role</th>
+          <th>Claims (raw)</th>
+          <th>Művelet</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (u of svc.users(); track u.uid) {
+          <tr>
+            <td>{{ u.email ?? '-' }}</td>
+            <td style="font-family: monospace;">{{ u.uid }}</td>
+
+            <td>
+              <span
+                [style.fontWeight]="'600'"
+                [style.padding]="'2px 8px'"
+                [style.borderRadius]="'999px'"
+                [style.border]="'1px solid #ccc'">
+                {{ roleLabel(u) }}
+              </span>
+            </td>
+
+            <td style="font-family: monospace;">
+              {{ u.claims ? (u.claims | json) : '{}' }}
+            </td>
+
+            <td>
+              <button (click)="setAdmin(u.uid)">Admin</button>
+              <button (click)="setSuperAdmin(u.uid)">Superadmin</button>
+              <button (click)="clearRoles(u.uid)">Role törlés</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>

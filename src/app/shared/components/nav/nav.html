@@ -22,6 +22,17 @@
           Kezdőlap
         </a>
       </li>
+      @if (isAdmin()) {
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          [routerLink]="['/users']"
+          (click)="collapsed = true"
+        >
+          Users
+        </a>
+      </li>
+    }
     </ul>
 
     <div class="d-flex align-items-center gap-2">
